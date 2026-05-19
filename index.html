@@ -8,627 +8,1443 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
-  /* ============================================================
-     RESET & BASE
-     ============================================================ */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  body {
-    background: #0A0F1E;
-    color: #E8ECF4;
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 16px;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-  img { max-width: 100%; display: block; }
-  a { color: inherit; text-decoration: none; }
-  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+/* ================================================================
+   RESET & BASE
+   ================================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
-  /* ============================================================
-     VARIABLES & UTILITIES
-     ============================================================ */
-  :root {
-    --bg: #0A0A0A;
-    --surface: #131313;
-    --accent: #FFFFFF;
-    --accent-deep: #E8E8E8;
-    --text: #F4F4F4;
-    --muted: #8A8A8A;
-    --hairline: rgba(255,255,255,0.08);
-    --hairline-strong: rgba(255,255,255,0.18);
-  }
+body {
+  background: #0A0A0A;
+  color: #F0F0F0;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
 
-  .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 32px; }
-  @media (max-width: 640px) { .container { padding: 0 20px; } }
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 
-  .eyebrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .eyebrow .num { color: var(--accent); margin-right: 12px; }
+/* ================================================================
+   VARIABLES
+   ================================================================ */
+:root {
+  --bg:        #0A0A0A;
+  --surface:   #111111;
+  --surface2:  #161616;
+  --text:      #F0F0F0;
+  --muted:     #888888;
+  --faint:     #444444;
+  --hairline:  rgba(255,255,255,0.07);
+  --hairline2: rgba(255,255,255,0.15);
+  --green:     #22C55E;
+}
 
-  .serif { font-family: 'Fraunces', serif; font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; }
+/* ================================================================
+   UTILITIES
+   ================================================================ */
+.container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+@media (max-width: 640px) { .container { padding: 0 20px; } }
 
-  /* ============================================================
-     GRAIN OVERLAY
-     ============================================================ */
-  .grain {
-    position: fixed; inset: 0;
-    pointer-events: none; z-index: 100;
-    opacity: 0.05;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-    mix-blend-mode: overlay;
-  }
+.serif { font-family: 'Fraunces', serif; font-weight: 300; letter-spacing: -0.025em; line-height: 1.06; }
 
-  /* ============================================================
-     REVEAL ANIMATIONS
-     ============================================================ */
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s cubic-bezier(0.2,0.7,0.2,1), transform 0.9s cubic-bezier(0.2,0.7,0.2,1); }
-  .reveal.in { opacity: 1; transform: none; }
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 20px; height: 1px;
+  background: var(--faint);
+  flex-shrink: 0;
+}
 
-  /* ============================================================
-     1. NAV
-     ============================================================ */
-  .nav {
-    position: sticky; top: 0; z-index: 50;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    background: rgba(10,15,30,0.7);
-    border-bottom: 1px solid var(--hairline);
-  }
-  .nav-inner {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 0;
-  }
-  .logo {
-    display: inline-flex; align-items: center; gap: 12px;
-    font-family: 'Fraunces', serif;
-    font-weight: 400;
-    font-size: 19px;
-    letter-spacing: -0.02em;
-  }
-  .logo img { height: 32px; width: auto; }
-  .logo .dot { color: var(--muted); }
-  .nav-cta {
-    font-size: 13px; font-weight: 500;
-    padding: 10px 20px;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 999px;
-    transition: border-color 0.3s, background 0.3s;
-  }
-  .nav-cta:hover { border-color: var(--accent); background: rgba(255,255,255,0.06); }
+/* ================================================================
+   GRAIN
+   ================================================================ */
+.grain {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 200;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+}
 
-  /* ============================================================
-     2. HERO
-     ============================================================ */
-  .hero {
-    position: relative;
-    padding: 140px 0 160px;
-    overflow: hidden;
-  }
-  .hero::before {
-    content: ''; position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse at 85% 20%, rgba(255,255,255,0.05), transparent 55%),
-      url("assets/mark.png") no-repeat 92% 50% / auto 80%;
-    opacity: 1;
-    pointer-events: none;
-  }
-  @media (max-width: 880px) { .hero::before { background-size: auto 50%; background-position: 110% 90%; opacity: 0.5; } }
-  .hero::after {
-    content: ''; position: absolute;
-    top: 0; right: 30%; width: 1px; height: 100%;
-    background: linear-gradient(180deg, transparent, var(--hairline-strong), transparent);
-    transform: skewX(-12deg);
-    pointer-events: none;
-  }
-  .hero-content { position: relative; z-index: 1; max-width: 980px; }
-  .hero h1 {
-    font-size: clamp(44px, 8vw, 104px);
-    margin: 28px 0 36px;
-  }
-  .hero h1 em { font-style: italic; color: var(--muted); font-weight: 300; }
-  .hero-sub {
-    font-size: clamp(17px, 1.5vw, 20px);
-    color: var(--muted);
-    max-width: 640px;
-    margin-bottom: 48px;
-  }
-  .hero-ctas { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+/* ================================================================
+   CURSOR DOT (desktop only)
+   ================================================================ */
+.cursor-dot {
+  position: fixed;
+  width: 6px; height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.25s, height 0.25s, opacity 0.25s;
+  opacity: 0;
+  mix-blend-mode: difference;
+}
+.cursor-dot.active { opacity: 1; }
+.cursor-dot.hover { width: 28px; height: 28px; }
+@media (hover: none) { .cursor-dot { display: none; } }
 
-  .btn-primary {
-    display: inline-flex; align-items: center; gap: 12px;
-    padding: 16px 28px;
-    background: #FFFFFF;
-    color: #0A0A0A;
-    font-weight: 500; font-size: 14px;
-    border-radius: 999px;
-    transition: background 0.3s, transform 0.3s;
-  }
-  .btn-primary:hover { background: #E0E0E0; transform: translateY(-1px); }
-  .btn-primary .arrow { transition: transform 0.3s; }
-  .btn-primary:hover .arrow { transform: translateX(4px); }
+/* ================================================================
+   REVEAL ANIMATIONS
+   ================================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.in { opacity: 1; transform: none; }
 
-  .btn-ghost {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 12px 0;
-    border-bottom: 1px solid var(--hairline-strong);
-    transition: color 0.3s, border-color 0.3s;
-  }
-  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+/* ================================================================
+   1. NAV
+   ================================================================ */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  background: rgba(10,10,10,0.85);
+  border-bottom: 1px solid var(--hairline);
+  transition: background 0.3s;
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.logo img { height: 28px; width: auto; }
 
-  /* ============================================================
-     SECTION COMMON
-     ============================================================ */
-  section { padding: 120px 0; position: relative; }
-  @media (max-width: 640px) { section { padding: 80px 0; } }
-  .section-head { margin-bottom: 80px; max-width: 760px; }
-  .section-head h2 {
-    font-size: clamp(36px, 5vw, 60px);
-    margin-top: 24px;
-  }
+.nav-right { display: flex; align-items: center; gap: 32px; }
 
-  /* ============================================================
-     3. PROBLEMA
-     ============================================================ */
-  .problema { border-top: 1px solid var(--hairline); }
-  .problema-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    gap: 96px;
-    align-items: start;
-  }
-  @media (max-width: 880px) { .problema-grid { grid-template-columns: 1fr; gap: 40px; } }
-  .problema-lede {
-    font-family: 'Fraunces', serif;
-    font-weight: 300;
-    font-size: clamp(24px, 2.4vw, 32px);
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-  }
-  .problema-body p {
-    color: var(--muted);
-    font-size: 17px;
-    margin-bottom: 24px;
-  }
-  .problema-body p:last-child { margin-bottom: 0; color: var(--text); }
-  .problema-body strong { color: var(--text); font-weight: 500; }
+.nav-links {
+  display: flex; gap: 28px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+.nav-links a:hover { color: var(--text); }
 
-  /* ============================================================
-     4. SOLUCIÓN
-     ============================================================ */
-  .solucion { border-top: 1px solid var(--hairline); background: linear-gradient(180deg, transparent, rgba(255,255,255,0.02)); }
-  .fases {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--hairline);
-    border: 1px solid var(--hairline);
-    margin-bottom: 64px;
-  }
-  @media (max-width: 880px) { .fases { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .fases { grid-template-columns: 1fr; } }
-  .fase {
-    background: var(--bg);
-    padding: 40px 32px;
-    min-height: 280px;
-    display: flex; flex-direction: column;
-    position: relative;
-    transition: background 0.4s;
-  }
-  .fase:hover { background: #0F0F0F; }
-  .fase:hover .fase-num { color: var(--text); }
-  .fase-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px; letter-spacing: 0.1em;
-    color: var(--muted);
-    margin-bottom: auto;
-    transition: color 0.4s;
-  }
-  .fase-title {
-    font-family: 'Fraunces', serif;
-    font-weight: 400;
-    font-size: 22px;
-    letter-spacing: -0.01em;
-    margin: 60px 0 16px;
-  }
-  .fase-desc { color: var(--muted); font-size: 14px; line-height: 1.55; }
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+}
 
-  .solucion-cta { text-align: center; padding-top: 24px; }
+.nav-cta {
+  font-size: 13px; font-weight: 500;
+  padding: 9px 20px;
+  border: 1px solid var(--hairline2);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: border-color 0.25s, background 0.25s;
+}
+.nav-cta:hover { border-color: #fff; background: rgba(255,255,255,0.05); }
 
-  /* ============================================================
-     5. SOBRE
-     ============================================================ */
-  .sobre { border-top: 1px solid var(--hairline); }
-  .sobre-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 96px;
-    align-items: center;
-  }
-  @media (max-width: 880px) { .sobre-grid { grid-template-columns: 1fr; gap: 56px; } }
-  .sobre-body p { color: var(--muted); font-size: 17px; margin-bottom: 20px; }
-  .sobre-body p:first-of-type { color: var(--text); font-size: 19px; }
-  .team-placeholder {
-    aspect-ratio: 4 / 5;
-    border: 1px solid var(--hairline-strong);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--muted);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    background:
-      linear-gradient(135deg, rgba(255,255,255,0.03), transparent),
-      url("assets/mark.png") no-repeat center / 70% auto;
-    position: relative;
-  }
-  .team-placeholder::before, .team-placeholder::after {
-    content: ''; position: absolute; width: 12px; height: 12px;
-    border: 1px solid var(--hairline-strong);
-  }
-  .team-placeholder::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
-  .team-placeholder::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+/* Burger */
+.burger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px;
+  cursor: pointer;
+}
+.burger span {
+  display: block; width: 22px; height: 1.5px;
+  background: var(--text);
+  transition: transform 0.3s, opacity 0.3s;
+}
+@media (max-width: 768px) { .burger { display: flex; } }
 
-  /* ============================================================
-     6. PRUEBA SOCIAL
-     ============================================================ */
-  .prueba { border-top: 1px solid var(--hairline); background: var(--surface); }
-  .testimonio {
-    max-width: 920px; margin: 0 auto; text-align: center;
-  }
-  .testimonio-quote {
-    font-family: 'Fraunces', serif;
-    font-weight: 300;
-    font-style: italic;
-    font-size: clamp(26px, 3.2vw, 40px);
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    margin: 40px 0 56px;
-  }
-  .testimonio-quote::before, .testimonio-quote::after { content: '"'; color: var(--muted); }
-  .testimonio-author {
-    display: flex; align-items: center; justify-content: center;
-    gap: 20px; margin-bottom: 48px;
-  }
-  .testimonio-photo {
-    width: 72px; height: 72px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid var(--hairline-strong);
-    background: #0A0F1E;
-  }
-  .testimonio-meta { text-align: left; }
-  .testimonio-name { font-weight: 500; font-size: 16px; }
-  .testimonio-role { color: var(--muted); font-size: 13px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; margin-top: 2px; }
+/* Mobile overlay */
+.mobile-nav {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(10,10,10,0.97);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  gap: 36px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s;
+}
+.mobile-nav.open { opacity: 1; pointer-events: all; }
+.mobile-nav a {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px, 7vw, 40px);
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  transition: color 0.2s;
+}
+.mobile-nav a:hover { color: var(--muted); }
+.mobile-nav .mobile-cta {
+  margin-top: 16px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  padding: 14px 32px;
+  border: 1px solid var(--hairline2);
+  border-radius: 999px;
+}
 
-  .yt-link {
-    display: inline-flex; align-items: center; gap: 12px;
-    padding: 14px 24px;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 999px;
-    font-size: 13px; font-weight: 500;
-    transition: border-color 0.3s, background 0.3s;
-  }
-  .yt-link:hover { border-color: var(--accent); background: rgba(255,255,255,0.06); }
-  .yt-icon { width: 14px; height: 14px; }
+/* Burger open state */
+.burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.burger.open span:nth-child(2) { opacity: 0; }
+.burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
-  /* ============================================================
-     7. CTA FINAL
-     ============================================================ */
-  .cta-final {
-    border-top: 1px solid var(--hairline);
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    padding: 180px 0;
-  }
-  .cta-final::before {
-    content: ''; position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse at 50% 100%, rgba(255,255,255,0.10), transparent 60%),
-      url("assets/mark.png") no-repeat center 30% / 40% auto;
-    opacity: 0.9;
-    pointer-events: none;
-  }
-  .cta-final-content { position: relative; z-index: 1; }
-  .cta-final h2 {
-    font-size: clamp(40px, 6vw, 80px);
-    max-width: 900px; margin: 32px auto 48px;
-  }
-  .btn-xl {
-    display: inline-flex; align-items: center; gap: 14px;
-    padding: 22px 40px;
-    background: #FFFFFF;
-    color: #0A0A0A;
-    font-weight: 500; font-size: 16px;
-    border-radius: 999px;
-    transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
-    box-shadow: 0 8px 40px rgba(255,255,255,0.12);
-  }
-  .btn-xl:hover { background: #E0E0E0; transform: translateY(-2px); box-shadow: 0 12px 50px rgba(255,255,255,0.2); }
+/* ================================================================
+   2. HERO
+   ================================================================ */
+.hero {
+  position: relative;
+  padding: 100px 0 120px;
+  overflow: hidden;
+  min-height: 90vh;
+  display: flex; align-items: center;
+}
+@media (max-width: 768px) {
+  .hero { min-height: auto; padding: 72px 0 80px; align-items: flex-start; }
+}
 
-  /* ============================================================
-     8. FOOTER
-     ============================================================ */
-  footer {
-    border-top: 1px solid var(--hairline);
-    padding: 48px 0 36px;
-  }
-  .footer-inner {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 24px;
-  }
-  .footer-links { display: flex; gap: 28px; }
-  .footer-links a {
-    font-size: 13px;
-    color: var(--muted);
-    transition: color 0.3s;
-  }
-  .footer-links a:hover { color: var(--text); }
-  .footer-copy { font-size: 13px; color: var(--muted); }
+/* Decorative ram watermark */
+.hero-bg {
+  position: absolute;
+  right: -2%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 55%;
+  max-width: 720px;
+  opacity: 0.06;
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 880px) {
+  .hero-bg { width: 90%; right: -20%; top: auto; bottom: -5%; transform: none; opacity: 0.04; }
+}
+
+/* Vertical line accent */
+.hero-line {
+  position: absolute;
+  left: 38%;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, var(--hairline) 30%, var(--hairline) 70%, transparent 100%);
+  transform: skewX(-8deg);
+  pointer-events: none;
+}
+@media (max-width: 880px) { .hero-line { display: none; } }
+
+.hero-content { position: relative; z-index: 1; width: 100%; }
+
+/* Status badge */
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 14px 7px 10px;
+  border: 1px solid var(--hairline2);
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 36px;
+  text-transform: uppercase;
+}
+.badge-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.4);
+  animation: pulse-green 2.2s infinite;
+}
+@keyframes pulse-green {
+  0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0.45); }
+  70%  { box-shadow: 0 0 0 7px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+
+.hero h1 {
+  font-size: clamp(40px, 7vw, 100px);
+  max-width: 900px;
+  margin-bottom: 32px;
+}
+.hero h1 em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+.hero-sub {
+  font-size: clamp(16px, 1.4vw, 19px);
+  color: var(--muted);
+  max-width: 560px;
+  margin-bottom: 48px;
+  line-height: 1.7;
+}
+
+/* Stats row */
+.hero-stats {
+  display: flex;
+  gap: 0;
+  margin-bottom: 52px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 560px;
+}
+.stat {
+  flex: 1;
+  padding: 20px 24px;
+  border-right: 1px solid var(--hairline);
+  position: relative;
+}
+.stat:last-child { border-right: none; }
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: clamp(28px, 3.5vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .hero-stats { flex-direction: column; max-width: 100%; }
+  .stat { border-right: none; border-bottom: 1px solid var(--hairline); }
+  .stat:last-child { border-bottom: none; }
+  .stat { padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
+  .stat-num { font-size: 28px; margin-bottom: 0; }
+}
+
+.hero-ctas { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+
+/* Scroll indicator */
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px;
+  opacity: 0.35;
+  animation: float-down 2s ease-in-out infinite;
+}
+.scroll-indicator span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+.scroll-indicator svg { width: 16px; }
+@keyframes float-down {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%       { transform: translateX(-50%) translateY(6px); }
+}
+@media (max-width: 640px) { .scroll-indicator { display: none; } }
+
+/* ================================================================
+   BUTTONS
+   ================================================================ */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 26px;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-weight: 600; font-size: 13px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  transition: background 0.25s, transform 0.25s;
+}
+.btn-primary:hover { background: #E8E8E8; transform: translateY(-2px); }
+.btn-primary .arr { display: inline-block; transition: transform 0.25s; }
+.btn-primary:hover .arr { transform: translateX(4px); }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+.btn-ghost::after {
+  content: '↓';
+  transition: transform 0.25s;
+}
+.btn-ghost:hover { color: var(--text); }
+.btn-ghost:hover::after { transform: translateY(3px); }
+
+/* ================================================================
+   3. TICKER
+   ================================================================ */
+.ticker {
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+  padding: 14px 0;
+  background: var(--surface);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 28s linear infinite;
+}
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 24px;
+  padding: 0 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ticker-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex-shrink: 0;
+}
+
+/* ================================================================
+   SECTION BASE
+   ================================================================ */
+section { padding: 120px 0; position: relative; }
+@media (max-width: 768px) { section { padding: 80px 0; } }
+@media (max-width: 480px) { section { padding: 60px 0; } }
+
+/* ================================================================
+   4. PROBLEMA
+   ================================================================ */
+.problema { border-top: 1px solid var(--hairline); }
+
+.problema-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 80px;
+}
+@media (max-width: 880px) { .problema-header { grid-template-columns: 1fr; gap: 24px; margin-bottom: 48px; } }
+
+.problema-h2 {
+  font-size: clamp(32px, 4.5vw, 56px);
+}
+
+.problema-intro {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.75;
+  padding-top: 8px;
+}
+
+.problema-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  margin-bottom: 72px;
+}
+@media (max-width: 768px) { .problema-body { grid-template-columns: 1fr; gap: 24px; } }
+
+.problema-p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+  border-top: 1px solid var(--hairline);
+  padding-top: 24px;
+}
+.problema-p strong { color: var(--text); font-weight: 500; }
+
+/* Pull quote */
+.pull-quote {
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: 56px 0;
+  text-align: center;
+}
+.pull-quote blockquote {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(22px, 3vw, 36px);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+}
+
+/* ================================================================
+   5. SOLUCIÓN
+   ================================================================ */
+.solucion { border-top: 1px solid var(--hairline); }
+
+.solucion-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+  margin-bottom: 64px;
+}
+@media (max-width: 880px) { .solucion-head { grid-template-columns: 1fr; gap: 24px; } }
+
+.solucion-h2 { font-size: clamp(32px, 4.5vw, 56px); }
+
+.solucion-sub {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+  padding-top: 8px;
+}
+
+.fases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+  margin-bottom: 56px;
+}
+@media (max-width: 900px) { .fases { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 540px) { .fases { grid-template-columns: 1fr; } }
+
+.fase {
+  background: var(--bg);
+  padding: 36px 28px 32px;
+  min-height: 260px;
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.35s;
+}
+.fase::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fase:hover { background: #0D0D0D; }
+.fase:hover::before { transform: scaleX(1); }
+
+.fase-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: auto;
+  transition: color 0.3s;
+}
+.fase:hover .fase-num { color: var(--muted); }
+
+.fase-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 48px 0 12px;
+}
+.fase-desc {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 540px) {
+  .fase { min-height: auto; padding: 24px 20px; }
+  .fase-title { margin-top: 28px; }
+}
+
+.solucion-cta { text-align: center; }
+
+/* ================================================================
+   6. SOBRE
+   ================================================================ */
+.sobre { border-top: 1px solid var(--hairline); }
+
+.sobre-head {
+  margin-bottom: 64px;
+}
+.sobre-h2 { font-size: clamp(32px, 4.5vw, 56px); margin-top: 20px; max-width: 700px; }
+
+.valores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+  margin-bottom: 64px;
+}
+@media (max-width: 640px) { .valores { grid-template-columns: 1fr; } }
+
+.valor {
+  background: var(--bg);
+  padding: 40px 32px;
+  transition: background 0.3s;
+}
+.valor:hover { background: var(--surface); }
+
+.valor-icon {
+  width: 36px; height: 36px;
+  margin-bottom: 24px;
+  opacity: 0.6;
+}
+.valor h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+.valor p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.sobre-text {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+}
+@media (max-width: 768px) { .sobre-text { grid-template-columns: 1fr; gap: 24px; } }
+
+.sobre-p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+  border-top: 1px solid var(--hairline);
+  padding-top: 24px;
+}
+.sobre-p:first-child { color: var(--text); font-size: 17px; }
+
+/* ================================================================
+   7. FAQ
+   ================================================================ */
+.faq { border-top: 1px solid var(--hairline); background: var(--surface); }
+
+.faq-head { margin-bottom: 48px; }
+.faq-h2 { font-size: clamp(28px, 4vw, 48px); margin-top: 20px; max-width: 600px; }
+
+.faq-list { border-top: 1px solid var(--hairline); }
+
+.faq-item { border-bottom: 1px solid var(--hairline); }
+
+.faq-q {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 24px;
+  padding: 28px 0;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+.faq-q:hover { color: var(--muted); }
+
+.faq-q-text {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: clamp(17px, 2vw, 22px);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.faq-icon {
+  flex-shrink: 0;
+  width: 32px; height: 32px;
+  border: 1px solid var(--hairline2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--muted);
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), border-color 0.25s;
+  line-height: 1;
+}
+.faq-item.open .faq-icon {
+  transform: rotate(45deg);
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.45s cubic-bezier(0.16,1,0.3,1);
+}
+.faq-a-inner {
+  padding: 0 0 32px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 760px;
+}
+
+/* ================================================================
+   8. TESTIMONIO
+   ================================================================ */
+.prueba { border-top: 1px solid var(--hairline); }
+
+.prueba-head { margin-bottom: 64px; }
+.prueba-h2 { font-size: clamp(28px, 4vw, 48px); margin-top: 20px; }
+
+.testimonio-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 80px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .testimonio-grid { grid-template-columns: 1fr; gap: 40px; }
+}
+
+.testimonio-foto-wrap { position: relative; }
+
+.testimonio-foto {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
+  filter: grayscale(20%);
+}
+
+@media (max-width: 900px) {
+  .testimonio-foto-wrap { max-width: 280px; }
+}
+
+.testimonio-quote-col {
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+.testimonio-quote {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(22px, 2.8vw, 36px);
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  position: relative;
+}
+.testimonio-quote::before {
+  content: '"';
+  position: absolute;
+  top: -24px; left: -8px;
+  font-size: 96px;
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  color: var(--hairline2);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.testimonio-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 2px solid var(--hairline2);
+  padding-left: 20px;
+}
+.testimonio-name {
+  font-weight: 500;
+  font-size: 15px;
+}
+.testimonio-role {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.yt-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 13px 22px;
+  border: 1px solid var(--hairline2);
+  border-radius: 999px;
+  font-size: 13px; font-weight: 500;
+  transition: border-color 0.25s, background 0.25s;
+  align-self: flex-start;
+}
+.yt-btn:hover { border-color: #fff; background: rgba(255,255,255,0.05); }
+.yt-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+/* ================================================================
+   9. CTA FINAL
+   ================================================================ */
+.cta-final {
+  border-top: 1px solid var(--hairline);
+  position: relative;
+  overflow: hidden;
+  padding: 160px 0;
+  text-align: center;
+}
+@media (max-width: 640px) { .cta-final { padding: 100px 0; } }
+
+.cta-bg-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  max-width: 800px;
+  opacity: 0.03;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cta-inner { position: relative; z-index: 1; }
+
+.cta-h2 {
+  font-size: clamp(36px, 6vw, 80px);
+  margin: 28px auto 48px;
+  max-width: 900px;
+}
+
+.btn-xl {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 18px 36px;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  font-weight: 600; font-size: 15px;
+  border-radius: 999px;
+  transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+  box-shadow: 0 0 0 0 rgba(255,255,255,0);
+}
+.btn-xl:hover {
+  background: #E8E8E8;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 48px rgba(255,255,255,0.12);
+}
+.btn-xl .arr { display: inline-block; transition: transform 0.25s; }
+.btn-xl:hover .arr { transform: translateX(4px); }
+
+.cta-note {
+  margin-top: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ================================================================
+   10. FOOTER
+   ================================================================ */
+footer {
+  border-top: 1px solid var(--hairline);
+  padding: 48px 0 32px;
+}
+.footer-top {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 24px;
+  margin-bottom: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--hairline);
+}
+.footer-contact {
+  font-size: 13px;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+.footer-contact:hover { color: var(--text); }
+
+.footer-links { display: flex; gap: 24px; }
+.footer-links a {
+  font-size: 13px;
+  color: var(--muted);
+  transition: color 0.25s;
+}
+.footer-links a:hover { color: var(--text); }
+
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-copy {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+
+@media (max-width: 640px) {
+  .footer-top { flex-direction: column; align-items: flex-start; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+}
 
 </style>
 </head>
 <body>
 
-<!-- Grain overlay -->
 <div class="grain"></div>
+<div class="cursor-dot" id="cursor"></div>
 
-<!-- ============================================================
+<!-- Mobile overlay nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#problema" class="mobile-link">El problema</a>
+  <a href="#solucion" class="mobile-link">Solución</a>
+  <a href="#sobre" class="mobile-link">Sobre nosotros</a>
+  <a href="#faq" class="mobile-link">Preguntas</a>
+  <a href="https://calendly.com/mentorengine/descubrimiento" target="_blank" class="mobile-cta btn-primary">Reservar llamada <span class="arr">→</span></a>
+</div>
+
+<!-- ================================================================
      1. NAV
-     ============================================================ -->
+     ================================================================ -->
 <nav class="nav">
   <div class="container nav-inner">
-    <a href="#" class="logo"><img src="assets/mark.png" alt="" /> <span>MentorEngine</span></a>
-    <a href="https://calendly.com/mentorengine/descubrimiento" class="nav-cta">Reservar llamada</a>
+    <a href="#" class="logo">
+      <img src="assets/mark.png" alt="MentorEngine" />
+      MentorEngine
+    </a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#problema">El problema</a></li>
+        <li><a href="#solucion">Solución</a></li>
+        <li><a href="#sobre">Nosotros</a></li>
+        <li><a href="#faq">Preguntas</a></li>
+      </ul>
+      <a href="https://calendly.com/mentorengine/descubrimiento" target="_blank" class="nav-cta">Reservar llamada</a>
+      <button class="burger" id="burgerBtn" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </div>
 </nav>
 
-<!-- ============================================================
+<!-- ================================================================
      2. HERO
-     ============================================================ -->
+     ================================================================ -->
 <header class="hero">
+  <img src="assets/mark.png" class="hero-bg" alt="" aria-hidden="true" />
+  <div class="hero-line" aria-hidden="true"></div>
+
   <div class="container hero-content">
-    <p class="eyebrow reveal"><span class="num">/</span>Adquisición B2B para consultores de IA</p>
+    <div class="hero-badge reveal">
+      <span class="badge-dot"></span>
+      Sistema activo · Plazas disponibles
+    </div>
+
     <h1 class="serif reveal">
       El sistema de adquisición<br>
-      <em>de clientes</em> para consultores de IA.
+      <em>de clientes</em> para<br>
+      consultores de IA.
     </h1>
+
     <p class="hero-sub reveal">
-      Tienes el conocimiento técnico. Nosotros construimos el flujo predecible
-      de reuniones con decision-makers que tu consultoría necesita para escalar
-      más allá del boca a boca.
+      Tienes el conocimiento técnico. Nosotros construimos el flujo
+      predecible de reuniones con decision-makers que tu consultoría
+      necesita para escalar más allá del boca a boca.
     </p>
+
+    <div class="hero-stats reveal">
+      <div class="stat">
+        <div class="stat-num" data-target="10">~10</div>
+        <div class="stat-label">Reuniones<br>cualificadas/mes</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-target="90">90</div>
+        <div class="stat-label">Días para<br>resultados</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Exclusivo<br>consultores IA</div>
+      </div>
+    </div>
+
     <div class="hero-ctas reveal">
-      <a href="https://calendly.com/mentorengine/descubrimiento" class="btn-primary">
-        Reservar llamada estratégica
-        <span class="arrow">→</span>
+      <a href="https://calendly.com/mentorengine/descubrimiento" target="_blank" class="btn-primary">
+        Reservar llamada estratégica <span class="arr">→</span>
       </a>
       <a href="#problema" class="btn-ghost">Cómo funciona</a>
     </div>
   </div>
+
+  <div class="scroll-indicator" aria-hidden="true">
+    <span>Scroll</span>
+    <svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M8 0v20M2 14l6 6 6-6"/>
+    </svg>
+  </div>
 </header>
 
-<!-- ============================================================
-     3. PROBLEMA
-     ============================================================ -->
+<!-- ================================================================
+     3. TICKER
+     ================================================================ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <!-- duplicado para loop infinito -->
+    <span class="ticker-item">LinkedIn Engine <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Done for you <span class="ticker-dot"></span></span>
+    <span class="ticker-item">90 días <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Consultores de IA <span class="ticker-dot"></span></span>
+    <span class="ticker-item">10 reuniones / mes <span class="ticker-dot"></span></span>
+    <span class="ticker-item">B2B outreach <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Decision-makers <span class="ticker-dot"></span></span>
+    <span class="ticker-item">MentorEngine <span class="ticker-dot"></span></span>
+    <span class="ticker-item">LinkedIn Engine <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Done for you <span class="ticker-dot"></span></span>
+    <span class="ticker-item">90 días <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Consultores de IA <span class="ticker-dot"></span></span>
+    <span class="ticker-item">10 reuniones / mes <span class="ticker-dot"></span></span>
+    <span class="ticker-item">B2B outreach <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Decision-makers <span class="ticker-dot"></span></span>
+    <span class="ticker-item">MentorEngine <span class="ticker-dot"></span></span>
+  </div>
+</div>
+
+<!-- ================================================================
+     4. PROBLEMA
+     ================================================================ -->
 <section class="problema" id="problema">
   <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow"><span class="num">01</span>El problema</p>
-      <h2 class="serif">El consultor de IA no tiene un problema de talento. Tiene un problema de flujo.</h2>
-    </div>
 
-    <div class="problema-grid">
-      <p class="problema-lede reveal">
-        Vendes resultados extraordinarios cuando entras por la puerta correcta.
-        El problema es que esa puerta se abre por casualidad.
-      </p>
-
-      <div class="problema-body">
-        <p class="reveal">
-          La mayoría de consultores de IA viven entre proyectos. Un mes hay tres clientes
-          en pipeline; al siguiente, silencio. La facturación depende de referrals que
-          llegan cuando llegan, de eventos puntuales, o de campañas improvisadas
-          entre entregas que ya no tienen capacidad de absorber.
-        </p>
-        <p class="reveal">
-          Hacer outreach uno mismo no es gratis. Cuesta foco — el mismo foco que
-          deberías estar invirtiendo en el trabajo cualificado que te paga 8.000€,
-          15.000€ o 40.000€ por proyecto. Y cuesta consistencia, que es exactamente
-          lo único que un canal de adquisición necesita para funcionar.
-        </p>
-        <p class="reveal">
-          <strong>Los consultores que escalan no hacen mejor outreach. Lo delegan
-          a un sistema diseñado para ello.</strong>
-        </p>
+    <div class="problema-header">
+      <div>
+        <span class="eyebrow reveal">El problema</span>
+        <h2 class="serif problema-h2 reveal" style="margin-top:20px;">
+          No tienes un problema<br>de talento. Tienes un<br>problema de flujo.
+        </h2>
       </div>
+      <p class="problema-intro reveal">
+        La mayoría de consultores de IA viven entre proyectos. Un mes hay tres
+        clientes en pipeline; al siguiente, silencio. La facturación depende de
+        referrals que llegan cuando llegan.
+      </p>
     </div>
+
+    <div class="problema-body">
+      <p class="problema-p reveal">
+        Hacer outreach uno mismo no es gratis. Cuesta foco — el mismo foco que
+        deberías estar invirtiendo en el trabajo cualificado que te paga
+        <strong>8.000€, 15.000€ o 40.000€ por proyecto</strong>. Y cuesta
+        consistencia, que es exactamente lo único que un canal de adquisición
+        necesita para funcionar.
+      </p>
+      <p class="problema-p reveal">
+        La dependencia de referrals no es una estrategia. Es una apuesta. Cada
+        mes que pasa sin un canal activo es un mes que <strong>cedes el control
+        de tu pipeline</strong> a la suerte, a los contactos que tienes, y a que
+        alguien se acuerde de recomendarte.
+      </p>
+    </div>
+
+    <div class="pull-quote reveal">
+      <blockquote>
+        "El outreach que delegas no es un gasto.<br>
+        Es el único coste que tiene ROI garantizado."
+      </blockquote>
+    </div>
+
   </div>
 </section>
 
-<!-- ============================================================
-     4. SOLUCIÓN
-     ============================================================ -->
+<!-- ================================================================
+     5. SOLUCIÓN
+     ================================================================ -->
 <section class="solucion" id="solucion">
   <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow"><span class="num">02</span>Nuestra solución</p>
-      <h2 class="serif">LinkedIn Engine.<br><em style="color:var(--muted);font-style:italic;">Un canal. Construido como infraestructura.</em></h2>
-      <p style="color:var(--muted); margin-top: 24px; font-size: 17px; max-width: 580px;">
+
+    <div class="solucion-head">
+      <div>
+        <span class="eyebrow reveal">Nuestra solución</span>
+        <h2 class="serif solucion-h2 reveal" style="margin-top:20px;">
+          LinkedIn Engine.<br>
+          <em style="color:var(--muted);">Un canal. Como infraestructura.</em>
+        </h2>
+      </div>
+      <p class="solucion-sub reveal">
         Un sistema done-for-you de 90 días que convierte tu LinkedIn en un canal
-        predecible de reuniones cualificadas. Diseñado exclusivamente para consultores de IA.
+        predecible de reuniones cualificadas. Diseñado exclusivamente para
+        consultores de IA — no para coaches, no para SaaS, no para cualquiera.
       </p>
     </div>
 
     <div class="fases">
       <div class="fase reveal">
-        <div class="fase-num">01 / Fundación</div>
+        <div class="fase-num">01 · Fundación</div>
         <h3 class="fase-title">Posicionamiento e ICP</h3>
         <p class="fase-desc">Definimos quién es exactamente el decision-maker que paga por tu trabajo y cómo aparecer ante él como la elección obvia, no como una opción más.</p>
       </div>
       <div class="fase reveal">
-        <div class="fase-num">02 / Infraestructura</div>
+        <div class="fase-num">02 · Infraestructura</div>
         <h3 class="fase-title">Sistema de outreach</h3>
-        <p class="fase-desc">Construimos la infraestructura de prospección — cuentas, perfiles, segmentación, secuencias — calibrada para tu mercado y testeada antes de escalar.</p>
+        <p class="fase-desc">Construimos la infraestructura de prospección — perfiles, segmentación, secuencias — calibrada para tu mercado y testeada antes de escalar.</p>
       </div>
       <div class="fase reveal">
-        <div class="fase-num">03 / Conversación</div>
+        <div class="fase-num">03 · Conversación</div>
         <h3 class="fase-title">Cualificación humana</h3>
-        <p class="fase-desc">Cada respuesta entra en un flujo de cualificación gestionado para que solo llegue a tu calendario quien realmente tiene presupuesto, autoridad y necesidad.</p>
+        <p class="fase-desc">Cada respuesta entra en un flujo de cualificación gestionado para que solo llegue a tu calendario quien tiene presupuesto, autoridad y necesidad.</p>
       </div>
       <div class="fase reveal">
-        <div class="fase-num">04 / Resultado</div>
+        <div class="fase-num">04 · Resultado</div>
         <h3 class="fase-title">Reuniones cualificadas</h3>
         <p class="fase-desc">Llamadas con decision-makers reales en tu calendario cada semana. Tú haces lo que sabes hacer: cerrar y entregar.</p>
       </div>
     </div>
 
     <div class="solucion-cta reveal">
-      <a href="https://calendly.com/mentorengine/descubrimiento" class="btn-primary">
-        Reservar llamada estratégica
-        <span class="arrow">→</span>
+      <a href="https://calendly.com/mentorengine/descubrimiento" target="_blank" class="btn-primary">
+        Reservar llamada estratégica <span class="arr">→</span>
       </a>
     </div>
+
   </div>
 </section>
 
-<!-- ============================================================
-     5. SOBRE NOSOTROS
-     ============================================================ -->
+<!-- ================================================================
+     6. SOBRE
+     ================================================================ -->
 <section class="sobre" id="sobre">
   <div class="container">
-    <div class="sobre-grid">
-      <div class="sobre-body">
-        <p class="eyebrow reveal" style="margin-bottom: 24px;"><span class="num">03</span>Sobre MentorEngine</p>
-        <h2 class="serif reveal" style="font-size: clamp(36px, 4.5vw, 56px); margin-bottom: 40px;">
-          Una agencia. Un vertical. Una promesa.
-        </h2>
-        <p class="reveal">
-          MentorEngine es una agencia especializada exclusivamente en consultores de IA.
-          No trabajamos con SaaS, no trabajamos con e-commerce, no trabajamos con coaches.
-          Esa restricción es lo que nos hace mejores en lo que hacemos.
-        </p>
-        <p class="reveal">
-          Operamos como infraestructura: cada cuenta que gestionamos, cada secuencia
-          que activamos y cada conversación que se cualifica está auditada por
-          el equipo que firma el resultado.
-        </p>
-        <p class="reveal">
-          Nuestro compromiso es simple. Construir un canal que funcione cuando
-          nosotros ya no estemos en el día a día.
-        </p>
-      </div>
-      <div class="team-placeholder reveal"></div>
+
+    <div class="sobre-head">
+      <span class="eyebrow reveal">Sobre MentorEngine</span>
+      <h2 class="serif sobre-h2 reveal">
+        Una agencia. Un vertical.<br>Una promesa.
+      </h2>
     </div>
+
+    <div class="valores">
+      <div class="valor reveal">
+        <svg class="valor-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="18" cy="18" r="14"/>
+          <path d="M18 10v8l5 3"/>
+        </svg>
+        <h3>Especialización total</h3>
+        <p>Solo trabajamos con consultores de IA. Esa restricción nos hace mejores en lo que hacemos — conocemos el mercado, el comprador y las objeciones mejor que nadie.</p>
+      </div>
+      <div class="valor reveal">
+        <svg class="valor-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M6 18h24M18 6l12 12-12 12"/>
+        </svg>
+        <h3>Gestión activa</h3>
+        <p>No entregamos una plantilla. Operamos el sistema: cada cuenta gestionada, cada secuencia activada y cada conversación cualificada está auditada por el equipo.</p>
+      </div>
+      <div class="valor reveal">
+        <svg class="valor-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.2">
+          <polyline points="6,24 14,14 20,20 30,10"/>
+        </svg>
+        <h3>Resultado medible</h3>
+        <p>Nuestro compromiso no es el esfuerzo. Es el resultado. Reuniones cualificadas en tu calendario que puedas cerrar. Nada más, nada menos.</p>
+      </div>
+    </div>
+
+    <div class="sobre-text">
+      <p class="sobre-p reveal">
+        MentorEngine es una agencia especializada exclusivamente en consultores de IA.
+        No trabajamos con SaaS, no trabajamos con e-commerce, no trabajamos con coaches.
+        Esa restricción es lo que nos hace mejores en lo que hacemos.
+      </p>
+      <p class="sobre-p reveal">
+        Construimos el canal que funcione cuando nosotros ya no estemos en el día a día.
+        Porque el objetivo no es que dependas de nosotros — es que tengas un sistema
+        que siga generando reuniones con o sin nuestra intervención.
+      </p>
+    </div>
+
   </div>
 </section>
 
-<!-- ============================================================
-     6. PRUEBA SOCIAL
-     ============================================================ -->
-<section class="prueba" id="prueba">
+<!-- ================================================================
+     7. FAQ
+     ================================================================ -->
+<section class="faq" id="faq">
   <div class="container">
-    <div class="testimonio">
-      <p class="eyebrow reveal"><span class="num">04</span>Resultados de cliente</p>
-      <p class="testimonio-quote reveal">
-        En tres meses pasé de cerrar por referrals esporádicos a tener reuniones
-        cualificadas en mi calendario cada semana. El primer proyecto que cerré
-        con un lead suyo pagó la inversión completa varias veces.
-      </p>
 
-      <div class="testimonio-author reveal">
-        <!-- Foto de Tony — reemplazar src con la URL/ruta real -->
-        <img src="assets/tony.jpg" alt="Tony Sánchez" class="testimonio-photo" />
-        <div class="testimonio-meta">
-          <div class="testimonio-name">Tony Sánchez</div>
-          <div class="testimonio-role">Consultor de IA · Método AFA</div>
+    <div class="faq-head">
+      <span class="eyebrow reveal">Preguntas frecuentes</span>
+      <h2 class="serif faq-h2 reveal">Lo que nos suelen<br>preguntar antes de empezar.</h2>
+    </div>
+
+    <div class="faq-list">
+
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q-text">¿Funciona esto para mi tipo de consultoría de IA?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Si tu consultoría de IA vende a empresas — directores, CEOs, responsables de operaciones o tecnología — sí funciona. Hemos trabajado con perfiles que van desde automatización de procesos hasta implementación de modelos de lenguaje a medida. Lo que necesitamos es que tu servicio tenga un ticket mínimo de varios miles de euros y que el comprador sea una empresa, no un particular.
+          </div>
         </div>
       </div>
 
-      <!-- Link al video de YouTube — reemplazar href con la URL real -->
-      <a href="https://youtu.be/OZpc4FaBz_Y?si=BjAZIyReVFVLmenR" target="_blank" rel="noopener" class="yt-link reveal">
-        <svg class="yt-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        Ver testimonio completo
-      </a>
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q-text">¿Cuánto tarda en arrancar el sistema?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Las primeras dos semanas son de construcción: posicionamiento, segmentación del ICP, configuración de cuentas y revisión de secuencias. A partir de la tercera semana el sistema está activo y empiezan a llegar respuestas. Las primeras reuniones cualificadas suelen aparecer entre la semana 3 y la 5, dependiendo del sector y del nivel de especialización de la propuesta.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q-text">¿Qué pasa si no se llega a las reuniones comprometidas?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            No trabajamos con garantías vacías. Lo que hacemos es ser muy selectivos con quién entra: antes de empezar analizamos tu propuesta, tu mercado y tu ticket para asegurarnos de que el sistema tiene sentido para ti. Si no vemos que encaja, te lo decimos en la llamada de descubrimiento. Si empezamos y los resultados están por debajo de lo esperado, ajustamos el sistema hasta que funcione — sin coste adicional.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q-text">¿Cuánto tiempo me va a llevar a mí?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Lo mínimo necesario. Necesitamos tu tiempo en dos momentos: al inicio, para entender bien tu propuesta y tu mercado (unas dos horas), y después para hacer las llamadas que te generemos. Todo lo demás — outreach, cualificación, seguimientos — lo hacemos nosotros. La idea es que recuperes foco para el trabajo que realmente te paga.
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
 
-<!-- ============================================================
-     7. CTA FINAL
-     ============================================================ -->
+<!-- ================================================================
+     8. TESTIMONIO
+     ================================================================ -->
+<section class="prueba" id="prueba">
+  <div class="container">
+
+    <div class="prueba-head">
+      <span class="eyebrow reveal">Resultado de cliente</span>
+      <h2 class="serif prueba-h2 reveal">Lo que pasa cuando<br>el sistema funciona.</h2>
+    </div>
+
+    <div class="testimonio-grid">
+      <div class="testimonio-foto-wrap reveal">
+        <img src="assets/tony.jpg" alt="Tony Sánchez — Consultor de IA, Método AFA" class="testimonio-foto" />
+      </div>
+
+      <div class="testimonio-quote-col">
+        <p class="testimonio-quote reveal">
+          En tres meses pasé de cerrar por referrals esporádicos a tener reuniones
+          cualificadas en mi calendario cada semana. El primer proyecto que cerré
+          con un lead suyo pagó la inversión completa varias veces.
+        </p>
+
+        <div class="testimonio-meta reveal">
+          <span class="testimonio-name">Tony Sánchez</span>
+          <span class="testimonio-role">Consultor de IA · Método AFA</span>
+        </div>
+
+        <a href="https://youtu.be/OZpc4FaBz_Y?si=BjAZIyReVFVLmenR" target="_blank" rel="noopener" class="yt-btn reveal">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Ver testimonio completo en YouTube
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================================================================
+     9. CTA FINAL
+     ================================================================ -->
 <section class="cta-final" id="cta">
-  <div class="container cta-final-content">
-    <p class="eyebrow reveal"><span class="num">/</span>Próximo paso</p>
-    <h2 class="serif reveal">
-      Construye el flujo<br><em style="font-style:italic;color:var(--muted);">que tu consultoría necesita.</em>
+  <img src="assets/mark.png" class="cta-bg-mark" alt="" aria-hidden="true" />
+  <div class="container cta-inner">
+    <span class="eyebrow reveal">Próximo paso</span>
+    <h2 class="serif cta-h2 reveal">
+      Construye el flujo<br>
+      <em style="color:var(--muted);">que tu consultoría necesita.</em>
     </h2>
     <div class="reveal">
-      <a href="https://calendly.com/mentorengine/descubrimiento" class="btn-xl">
-        Reservar llamada estratégica
-        <span class="arrow">→</span>
+      <a href="https://calendly.com/mentorengine/descubrimiento" target="_blank" class="btn-xl">
+        Reservar llamada estratégica <span class="arr">→</span>
       </a>
+      <p class="cta-note">Sin permanencia · Sin riesgo · Primera llamada gratuita</p>
     </div>
   </div>
 </section>
 
-<!-- ============================================================
-     8. FOOTER
-     ============================================================ -->
+<!-- ================================================================
+     10. FOOTER
+     ================================================================ -->
 <footer>
-  <div class="container footer-inner">
-    <a href="#" class="logo"><img src="assets/mark.png" alt="" /> <span>MentorEngine</span></a>
-    <div class="footer-copy">© 2025 MentorEngine. Todos los derechos reservados.</div>
-    <div class="footer-links">
-      <a href="#privacidad">Política de privacidad</a>
-      <a href="#legal">Aviso legal</a>
+  <div class="container">
+    <div class="footer-top">
+      <a href="#" class="logo">
+        <img src="assets/mark.png" alt="" />
+        MentorEngine
+      </a>
+      <a href="mailto:hola@mentorengine.com" class="footer-contact">hola@mentorengine.com</a>
+      <div class="footer-links">
+        <a href="#privacidad">Política de privacidad</a>
+        <a href="#legal">Aviso legal</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 MentorEngine. Todos los derechos reservados.</span>
+      <span class="footer-copy">Sistema de adquisición para consultores de IA</span>
     </div>
   </div>
 </footer>
 
 <script>
-  /* ============================================================
-     SCROLL REVEAL — Intersection Observer + stagger
-     ============================================================ */
-  const els = document.querySelectorAll('.reveal');
+/* ================================================================
+   BURGER NAV
+   ================================================================ */
+const burgerBtn = document.getElementById('burgerBtn');
+const mobileNav = document.getElementById('mobileNav');
 
-  // Asignar delay incremental dentro de cada sección padre
-  const groups = new Map();
-  els.forEach(el => {
-    const parent = el.closest('section, header');
-    if (!groups.has(parent)) groups.set(parent, 0);
-    const i = groups.get(parent);
-    el.style.transitionDelay = (i * 80) + 'ms';
-    groups.set(parent, i + 1);
+burgerBtn.addEventListener('click', () => {
+  const open = mobileNav.classList.toggle('open');
+  burgerBtn.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+
+mobileNav.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    mobileNav.classList.remove('open');
+    burgerBtn.classList.remove('open');
+    document.body.style.overflow = '';
   });
+});
 
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in');
-        io.unobserve(entry.target);
+/* ================================================================
+   SCROLL REVEAL
+   ================================================================ */
+const revealEls = document.querySelectorAll('.reveal');
+
+// Stagger por sección padre
+const groups = new Map();
+revealEls.forEach(el => {
+  const parent = el.closest('section, header, footer');
+  if (!groups.has(parent)) groups.set(parent, 0);
+  const i = groups.get(parent);
+  el.style.transitionDelay = (i * 75) + 'ms';
+  groups.set(parent, i + 1);
+});
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); revealObserver.unobserve(e.target); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+revealEls.forEach(el => revealObserver.observe(el));
+
+// Hero immediate
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    document.querySelectorAll('header .reveal').forEach(el => el.classList.add('in'));
+  }, 80);
+});
+
+/* ================================================================
+   FAQ ACCORDION
+   ================================================================ */
+document.querySelectorAll('.faq-item').forEach(item => {
+  const q = item.querySelector('.faq-q');
+  const a = item.querySelector('.faq-a');
+
+  q.addEventListener('click', () => {
+    const isOpen = item.classList.contains('open');
+
+    // Cierra todos los demás
+    document.querySelectorAll('.faq-item.open').forEach(other => {
+      if (other !== item) {
+        other.classList.remove('open');
+        other.querySelector('.faq-a').style.maxHeight = '0';
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
 
-  els.forEach(el => io.observe(el));
-
-  // Hero: revelar al cargar sin esperar scroll
-  window.addEventListener('load', () => {
-    document.querySelectorAll('.hero .reveal').forEach(el => el.classList.add('in'));
+    item.classList.toggle('open', !isOpen);
+    a.style.maxHeight = isOpen ? '0' : a.scrollHeight + 'px';
   });
+});
+
+/* ================================================================
+   CURSOR DOT
+   ================================================================ */
+const cursor = document.getElementById('cursor');
+let cx = 0, cy = 0, tx = 0, ty = 0;
+
+document.addEventListener('mousemove', e => {
+  tx = e.clientX; ty = e.clientY;
+  cursor.classList.add('active');
+});
+
+document.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+
+const interactives = 'a, button, .fase, .faq-q, .valor';
+document.querySelectorAll(interactives).forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+});
+
+(function animCursor() {
+  cx += (tx - cx) * 0.12;
+  cy += (ty - cy) * 0.12;
+  cursor.style.left = cx + 'px';
+  cursor.style.top  = cy + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ================================================================
+   NAV scroll opacity
+   ================================================================ */
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('.nav');
+  nav.style.background = window.scrollY > 40
+    ? 'rgba(10,10,10,0.95)'
+    : 'rgba(10,10,10,0.85)';
+}, { passive: true });
 </script>
 
 </body>
